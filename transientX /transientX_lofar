@@ -1,0 +1,118 @@
+FROM ubuntu:20.04
+
+LABEL org.opencontainers.image.version="20.04"
+LABEL org.opencontainers.image.ref.name="ubuntu"
+
+SHELL ["/bin/bash", "-c"]
+
+# Environment variables
+ENV DEBIAN_FRONTEND=noninteractive \
+    HOME=/home/pulsarx \
+    LD_LIBRARY_PATH=/home/pulsarx/software/lib:/usr/local/lib: \
+    YMW16_DIR=/home/pulsarx/software/XLibs/src/ymw16 \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/pulsarx/software/bin:/home/pulsarx/.local/bin \
+    OMP_NUM_THREADS=1 \
+    PSRCAT_FILE=/home/pulsarx/software/psrcat_tar/psrcat.db \
+    TEMPO2=/home/pulsarx/software/tempo2/T2runtime
+
+# Create user
+RUN useradd -ms /bin/bash pulsarx
+USER pulsarx
+WORKDIR /home/pulsarx
+
+# System dependencies
+USER root
+RUN apt-get update && \
+    apt-get install -y git autoconf libtool g++ gfortran \
+    libboost-program-options-dev libboost-log-dev libcfitsio-dev \
+    libblas-dev liblapack-dev libeigen3-dev libpng-dev libfftw3-dev \
+    pgplot5 wget make cmake mpich libx11-dev \
+    python3-pip python3-dev python3-distutils python3-numpy \
+    python3-scipy python3-matplotlib
+
+# Build area
+USER root
+RUN mkdir -p /home/pulsarx/software
+WORKDIR /home/pulsarx/software
+
+# Clone and build software
+RUN git clone https://github.com/ypmen/PlotX.git && \
+    git clone https://github.com/OwenJohnsons/XLibs.git && \
+    git clone https://github.com/ypmen/PulsarX.git && \
+    git clone https://github.com/ypmen/BasebandX.git && \
+    git clone https://github.com/ypmen/TransientX && \
+    git clone https://bitbucket.org/psrsoft/tempo2.git && \
+    git clone https://github.com/liberfa/erfa.git && \
+    git clone https://github.com/JohannesBuchner/MultiNest.git && \
+    git clone https://github.com/JohannesBuchner/PyMultiNest/
+
+# psrcat
+WORKDIR /home/pulsarx/software/psrcat_tar
+RUN wget https://www.atnf.csiro.au/research/pulsar/psrcat/downloads/psrcat_pkg.tar.gz && \
+    tar -zxvf psrcat_pkg.tar.gz
+
+WORKDIR /home/pulsarx/software/XLibs
+RUN ./bootstrap
+RUN ./configure --prefix=$HOME/software CXXFLAGS="-std=c++11 -O3" LDFLAGS="-L$HOME/software/sofa/20200721/c/src" CPPFLAGS="-I$HOME/software/sofa/20200721/c/src"
+RUN make -j 8 && make install
+RUN make clean
+
+# PlotX build
+WORKDIR /home/pulsarx/software/PlotX
+RUN ./bootstrap
+RUN ./configure --prefix=$HOME/software CXXFLAGS="-std=c++11 -O3" LDFLAGS="-L$HOME/software/lib -L$HOME/software/sofa/20200721/c/src" CPPFLAGS="-I$HOME/software/sofa/20200721/c/src -I$HOME/software/include"
+RUN make -j 8 && make install
+RUN make clean
+
+WORKDIR $HOME/software/PulsarX
+RUN ./bootstrap
+RUN ./configure --prefix=$HOME/software CXXFLAGS="-std=c++11 -O3" LDFLAGS="-L$HOME/software/sofa/20200721/c/src -L$HOME/software/lib" CPPFLAGS="-I$HOME/software/sofa/20200721/c/src -I$HOME/software/include"
+RUN make -j 8 && make install
+RUN make clean
+
+WORKDIR $HOME/software/BasebandX
+RUN ./bootstrap
+RUN ./configure --prefix=$HOME/software CXXFLAGS="-std=c++11 -O3" LDFLAGS="-L$HOME/software/lib" CPPFLAGS="-I$HOME/software/include"
+RUN make -j 8 && make install
+RUN make clean
+
+WORKDIR $HOME/software/TransientX
+RUN ./bootstrap
+RUN ./configure --prefix=$HOME/software CXXFLAGS="-std=c++11 -O3" LDFLAGS="-L$HOME/software/sofa/20200721/c/src -L$HOME/software/lib" CPPFLAGS="-I$HOME/software/sofa/20200721/c/src -I$HOME/software/include"
+RUN make -j 8 && make install
+RUN make clean
+
+# tempo2 build
+WORKDIR /home/pulsarx/software/tempo2
+RUN ./bootstrap
+RUN ./configure --prefix=$HOME/software
+RUN make -j 8 && make install
+
+# PyMultiNest / MultiNest build
+WORKDIR /home/pulsarx/software/MultiNest/build
+RUN cmake -DCMAKE_PREFIX_PATH=$HOME/software .. && \
+    make && make install
+
+WORKDIR /home/pulsarx/software/PyMultiNest
+RUN python3 setup.py install
+
+#install sofa
+WORKDIR $HOME/software/erfa
+RUN bash ./bootstrap.sh
+RUN ./configure --prefix=$HOME/software
+RUN make -j 8 && make install
+
+# Python dependencies
+RUN pip3 install pyyaml pybind11 mpi4py
+
+USER root
+RUN apt-get update && apt-get install -y build-essential pkg-config
+WORKDIR $HOME/software/PulsarX/python
+RUN python3 setup.py install
+
+# Cleanup
+WORKDIR /home/pulsarx/software
+RUN rm -rf .git
+
+USER pulsarx
+WORKDIR $HOME
