@@ -1,0 +1,44 @@
+FROM ubuntu:20.04
+
+LABEL org.opencontainers.image.version="20.04"
+LABEL org.opencontainers.image.ref.name="ubuntu"
+
+SHELL ["/bin/bash", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive
+USER root
+
+RUN apt-get update && \
+    apt-get install -y git autoconf libtool g++ gfortran \
+    libboost-program-options-dev libboost-log-dev libcfitsio-dev \
+    libblas-dev liblapack-dev libeigen3-dev libpng-dev libfftw3-dev \
+    pgplot5 wget make cmake mpich libx11-dev \
+    python3-pip python3-dev python3-distutils python3-numpy \
+    python3-scipy python3-matplotlib
+
+RUN useradd -ms /bin/bash psrtools
+USER psrtools
+WORKDIR /home/psrtools
+
+USER root
+RUN mkdir -p /home/psrtools/software
+WORKDIR /home/psrtools/software
+
+RUN git clone https://github.com/rossjjennings/psrchive.git
+RUN git clone https://github.com/rossjjennings/dspsr.git
+
+WORKDIR /home/psrtools/software/psrchive
+RUN ./bootstrap
+RUN ./configure
+RUN make install 
+ENV PATH="/usr/local/bin:${PATH}"
+ENV LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}"
+
+WORKDIR /home/psrtools/software/dspsr
+RUN ./bootstrap
+RUN ./configure 
+RUN make install 
+
+USER psrtools
+WORKDIR /home/psrtools
+
