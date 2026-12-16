@@ -1,0 +1,204 @@
+{
+  "_comment": [
+    "Telescopes added to tempo, tempo2 and PRESTO by add_sites.py.",
+    "xyz are geocentric ITRF metres. Sites with 'xyz_from_tempo2' copy their position from",
+    "tempo2's own observatories.dat (all LOFAR international stations ship with tempo2;",
+    "tempo and PRESTO only know the LOFAR core).",
+    "itoa: 2-character code used by tempo (obsys.dat), PRESTO barycentering and, as an",
+    "extra alias, tempo2. Codes for the LOFAR stations and the two OVRO arrays are local",
+    "conventions chosen not to collide with any existing tempo/tempo2/PINT/PRESTO code.",
+    "sigproc_id: SIGPROC filterbank telescope_id written by that site's pipeline (I-LOFAR 1613, DSA-110 110, OVRO-LWA 352); mapped in PRESTO, SIGPROC, DSPSR, XLibs, sigpyproc3."
+  ],
+  "sites": [
+    {
+      "label": "OVRO-LWA",
+      "xyz": [
+        -2409247.204,
+        -4477889.562,
+        3839327.828
+      ],
+      "source": "pyuvdata KNOWN_TELESCOPES (cites OVRO documentation): lat 37.239777271, lon -118.281666695, h 1183.48 m (WGS84)",
+      "tempo2_name": "OVRO_LWA",
+      "tempo2_code": "ovrolwa",
+      "tempo2_aliases": [
+        "ovro-lwa",
+        "ovro_lwa",
+        "lwa-ovro"
+      ],
+      "gps_clock": true,
+      "itoa": "OL",
+      "presto_names": [
+        "ovro-lwa",
+        "ovro_lwa",
+        "ovrolwa",
+        "lwa-ovro",
+        "ovro lwa",
+        "owens valley lwa"
+      ],
+      "sigproc_id": 352
+    },
+    {
+      "label": "DSA-110",
+      "xyz": [
+        -2409588.38,
+        -4478198.034,
+        3838766.19
+      ],
+      "source": "astropy-data sites.json 'ovro' (OVRO staff GNSS measurement of the centre of the DSA-110 T): lat 37.233386982, lon -118.283405115, h 1188.6 m (WGS84)",
+      "tempo2_name": "DSA110",
+      "tempo2_code": "dsa110",
+      "tempo2_aliases": [
+        "dsa-110",
+        "dsa_110"
+      ],
+      "gps_clock": true,
+      "itoa": "DS",
+      "presto_names": [
+        "dsa-110",
+        "dsa110",
+        "dsa_110",
+        "dsa"
+      ],
+      "sigproc_id": 110
+    },
+    {
+      "label": "DE601",
+      "xyz_from_tempo2": "EFlfr",
+      "itoa": "D1",
+      "presto_names": [
+        "de601",
+        "effelsberg lofar"
+      ]
+    },
+    {
+      "label": "DE602",
+      "xyz_from_tempo2": "UWlfr",
+      "itoa": "D2",
+      "presto_names": [
+        "de602",
+        "unterweilenbach"
+      ]
+    },
+    {
+      "label": "DE603",
+      "xyz_from_tempo2": "TBlfr",
+      "itoa": "D3",
+      "presto_names": [
+        "de603",
+        "tautenburg"
+      ]
+    },
+    {
+      "label": "DE604",
+      "xyz_from_tempo2": "POlfr",
+      "itoa": "D4",
+      "presto_names": [
+        "de604",
+        "potsdam"
+      ]
+    },
+    {
+      "label": "DE605",
+      "xyz_from_tempo2": "JUlfr",
+      "itoa": "D5",
+      "presto_names": [
+        "de605",
+        "juelich",
+        "julich"
+      ]
+    },
+    {
+      "label": "FR606",
+      "xyz_from_tempo2": "FRlfr",
+      "itoa": "F6",
+      "presto_names": [
+        "fr606",
+        "nancay lofar"
+      ]
+    },
+    {
+      "label": "SE607",
+      "xyz_from_tempo2": "ONlfr",
+      "itoa": "S7",
+      "presto_names": [
+        "se607",
+        "onsala lofar"
+      ]
+    },
+    {
+      "label": "UK608",
+      "xyz_from_tempo2": "UKlfr",
+      "itoa": "U8",
+      "presto_names": [
+        "uk608",
+        "chilbolton"
+      ]
+    },
+    {
+      "label": "DE609",
+      "xyz_from_tempo2": "NDlfr",
+      "itoa": "D9",
+      "presto_names": [
+        "de609",
+        "norderstedt"
+      ]
+    },
+    {
+      "label": "FI609",
+      "xyz_from_tempo2": "Filfr",
+      "itoa": "F9",
+      "presto_names": [
+        "fi609",
+        "kilpisjarvi"
+      ]
+    },
+    {
+      "label": "PL610",
+      "xyz_from_tempo2": "BOlfr",
+      "itoa": "P0",
+      "presto_names": [
+        "pl610",
+        "borowiec"
+      ]
+    },
+    {
+      "label": "PL611",
+      "xyz_from_tempo2": "LAlfr",
+      "itoa": "P1",
+      "presto_names": [
+        "pl611",
+        "lazy"
+      ]
+    },
+    {
+      "label": "PL612",
+      "xyz_from_tempo2": "BAlfr",
+      "itoa": "P2",
+      "presto_names": [
+        "pl612",
+        "baldy"
+      ]
+    },
+    {
+      "label": "IE613",
+      "xyz_from_tempo2": "IElfr",
+      "itoa": "I3",
+      "presto_names": [
+        "ie613",
+        "i-lofar",
+        "ilofar",
+        "birr"
+      ],
+      "sigproc_id": 1613
+    },
+    {
+      "label": "LV614",
+      "xyz_from_tempo2": "IRlfr",
+      "itoa": "L4",
+      "presto_names": [
+        "lv614",
+        "irbene"
+      ]
+    }
+  ]
+}
